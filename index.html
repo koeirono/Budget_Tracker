@@ -1,130 +1,224 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Budget Tracker</title>
     <style>
-  body {
-    background: #008eb5db;
-    padding: 20px;
-    max-width: 500px;
-    margin: auto;
-  }
+      body {
+        background: #8dcde2db;
+        padding: 20px;
+        max-width: 500px;
+        margin: auto;
+      }
 
-  h1 {
-    text-align: center;
-    color: #050505;
-  }
+      h1 {
+        text-align: center;
+        color: #050505;
+      }
 
-  form {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
-  }
+      form {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
 
-  input {
-    flex: 1;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-  }
+      input {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+      }
 
-  button {
-    padding: 10px 15px;
-    background-color: #4CAF50;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-  }
+      button {
+        padding: 10px 15px;
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+      }
 
-  button:hover {
-    background-color: #45a049;
-  }
+      button:hover {
+        background-color: #45a049;
+      }
 
-  div button {
-    background-color: #2196F3;
-    margin-right: 5px;
-  }
+      div button {
+        background-color: #2196f3;
+        margin-right: 5px;
+      }
 
-  div button[data-filter="income"] {
-    background-color: #4CAF50;
-  }
+      div button[data-filter="income"] {
+        background-color: #4caf50;
+      }
 
-  div button[data-filter="expense"] {
-    background-color: #f44336;
-  }
+      div button[data-filter="expense"] {
+        background-color: #f44336;
+      }
 
-  #transaction-list {
-    list-style: none;
-    padding: 0;
-    margin-bottom: 20px;
-  }
+      #transaction-list {
+        list-style: none;
+        padding: 0;
+        margin-bottom: 20px;
+      }
 
-  #transaction-list li {
-    background: white;
-    padding: 10px;
-    border-left: 5px solid;
-    margin-bottom: 10px;
-    border-radius: 6px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+      #transaction-list li {
+        background: white;
+        padding: 10px;
+        border-left: 5px solid;
+        margin-bottom: 10px;
+        border-radius: 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
 
-  #transaction-list li button {
-    background-color: #f44336;
-    border: none;
-    color: white;
-    padding: 4px 8px;
-    border-radius: 4px;
-    cursor: pointer;
-  }
+      #transaction-list li button {
+        background-color: #f44336;
+        border: none;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
 
-  #transaction-list li button:hover {
-    background-color: #d32f2f;
-  }
+      #transaction-list li button:hover {
+        background-color: #d32f2f;
+      }
 
-  #transaction-list li.income {
-    border-left-color: #4CAF50;
-  }
+      #transaction-list li.income {
+        border-left-color: #4caf50;
+      }
 
-  #transaction-list li.expense {
-    border-left-color: #f44336;
-  }
+      #transaction-list li.expense {
+        border-left-color: #f44336;
+      }
 
-  p {
-    font-weight: bold;
-    margin: 5px 0;
-  }
-</style>
-</head>
-<body>
-
+      p {
+        font-weight: bold;
+        margin: 5px 0;
+      }
+    </style>
+  </head>
+  <body>
     <h1>Budget Tracker</h1>
 
+    <form id="transaction-form">
+      <input id="description" placeholder="Description" required />
+      <input id="amount" type="number" placeholder="Amount" required />
+      <button type="submit">Add</button>
+    </form>
 
-  <form id="transaction-form">
-    <input id="description" placeholder="Description" required />
-    <input id="amount" type="number" placeholder="Amount" required />
-    <button type="submit">Add</button>
-  </form>
+    <div>
+      <button data-filter="all">All</button>
+      <button data-filter="income">Income</button>
+      <button data-filter="expense">Expenses</button>
+    </div>
 
-  <div>
-    <button data-filter="all">All</button>
-    <button data-filter="income">Income</button>
-    <button data-filter="expense">Expenses</button>
-  </div>
+    <ul id="transaction-list"></ul>
 
-  <ul id="transaction-list"></ul>
+    <div>
+      <p>Income: <span id="total-income">KES 0</span></p>
+      <p>Expenses: <span id="total-expenses">KES 0</span></p>
+      <p>Balance: <span id="balance">KES 0</span></p>
+    </div>
+    <script>
+      let transactions = [];
 
-  <div>
-    <p>Income: <span id="total-income">KES 0</span></p>
-    <p>Expenses: <span id="total-expenses">KES 0</span></p>
-    <p>Balance: <span id="balance">KES 0</span></p>
-  </div>
+      const form = document.getElementById("transaction-form");
+      const description = document.getElementById("description");
+      const amount = document.getElementById("amount");
+      const list = document.getElementById("transaction-list");
+      const incomeDisplay = document.getElementById("total-income");
+      const expenseDisplay = document.getElementById("total-expenses");
+      const balanceDisplay = document.getElementById("balance");
+      const filterButtons = document.querySelectorAll("[data-filter]");
 
-    
-</body>
+      window.onload = () => {
+        const saved = getCookie("transactions");
+        if (saved) {
+          transactions = JSON.parse(saved);
+          updateUI();
+        }
+      };
+
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        const text = description.value.trim();
+        const value = parseFloat(amount.value);
+        if (!text || isNaN(value)) return;
+
+        transactions.push({ id: Date.now(), description: text, amount: value });
+        save();
+        updateUI();
+        form.reset();
+      };
+
+      filterButtons.forEach((btn) => {
+        btn.onclick = () => updateUI(btn.dataset.filter);
+      });
+
+      function remove(id) {
+        transactions = transactions.filter((trans) => trans.id !== id);
+        save();
+        updateUI();
+      }
+
+      function updateUI(filter = "all") {
+        list.innerHTML = "";
+        let income = 0,
+          expense = 0;
+
+        transactions
+          .filter(
+            (trans) =>
+              filter === "all" ||
+              (filter === "income" ? trans.amount > 0 : trans.amount < 0)
+          )
+          .forEach((trans) => {
+            const li = document.createElement("li");
+            li.innerHTML = `
+            ${trans.description} (${trans.amount < 0 ? "-" : "+"}KES${Math.abs(
+              trans.amount
+            )})
+            <button onclick="remove(${trans.id})">X</button>
+          `;
+            list.appendChild(li);
+          });
+
+        transactions.forEach((trans) => {
+          if (trans.amount > 0) income += trans.amount;
+          else expense += trans.amount;
+        });
+
+        incomeDisplay.textContent = `KES ${income}`;
+        expenseDisplay.textContent = `KES ${Math.abs(expense)}`;
+        balanceDisplay.textContent = `KES ${income + expense}`;
+      }
+
+      function save() {
+        document.cookie = `transactions=${JSON.stringify(
+          transactions
+        )}; path=/; max-age=31536000`;
+      }
+
+      function getCookie(name) {
+        let allCookies = document.cookie;
+
+        let cookieList = allCookies.split("; ");
+
+        let foundCookie = cookieList.find(function (singleCookie) {
+          return singleCookie.startsWith(name + "=");
+        });
+
+        if (foundCookie) {
+          let parts = foundCookie.split("=");
+          let value = decodeURIComponent(parts[1]);
+          return value;
+        } else {
+          return null;
+        }
+      }
+    </script>
+  </body>
 </html>
