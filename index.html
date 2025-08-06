@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Tracker</title>
+</head>
+<body>
+    <h1>Budget Tracker</h1>
+
+
+  <form id="transaction-form">
+    <input id="description" placeholder="Description" required />
+    <input id="amount" type="number" placeholder="Amount" required />
+    <button type="submit">Add</button>
+  </form>
+
+  <div>
+    <button data-filter="all">All</button>
+    <button data-filter="income">Income</button>
+    <button data-filter="expense">Expenses</button>
+  </div>
+
+  <ul id="transaction-list"></ul>
+
+  <div>
+    <p>Income: <span id="total-income">KES 0</span></p>
+    <p>Expenses: <span id="total-expenses">KES 0</span></p>
+    <p>Balance: <span id="balance">KES 0</span></p>
+  </div>
+
+    
+</body>
+</html>
